@@ -1,0 +1,127 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Thennai Rover Authentication API (API Gateway + Lambda + DynamoDB + SES)
+
+Parameters:
+  SesFromEmail:
+    Type: String
+    Description: Verified Amazon SES sender email address
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    Description: Secret key used to sign session JWTs
+  OtpSecret:
+    Type: String
+    NoEcho: true
+    Description: Secret key used to HMAC-hash OTPs and reset tokens
+  CorsAllowOrigin:
+    Type: String
+    Default: '*'
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        USERS_TABLE: !Ref UsersTable
+        OTPS_TABLE: !Ref OtpsTable
+        SES_FROM_EMAIL: !Ref SesFromEmail
+        JWT_SECRET: !Ref JwtSecret
+        OTP_SECRET: !Ref OtpSecret
+        CORS_ALLOW_ORIGIN: !Ref CorsAllowOrigin
+
+Resources:
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: thennai-rover-users
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: email
+          KeyType: HASH
+
+  OtpsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: thennai-rover-otps
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  AuthHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsAllowOrigin
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowMethods:
+          - POST
+          - OPTIONS
+
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handlers.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref UsersTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref OtpsTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+      Events:
+        Register:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AuthHttpApi
+            Path: /auth/register
+            Method: POST
+        Login:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AuthHttpApi
+            Path: /auth/login
+            Method: POST
+        ForgotPassword:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AuthHttpApi
+            Path: /auth/forgot-password
+            Method: POST
+        VerifyOtp:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AuthHttpApi
+            Path: /auth/verify-otp
+            Method: POST
+        ResetPassword:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AuthHttpApi
+            Path: /auth/reset-password
+            Method: POST
+
+Outputs:
+  AuthApiUrl:
+    Description: Base URL for VITE_AUTH_API_URL
+    Value: !Sub 'https://${AuthHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
