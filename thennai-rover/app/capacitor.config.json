@@ -1,0 +1,8 @@
+{
+  "appId": "com.thennaitech.rover",
+  "appName": "Thennai Rover",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#F7F3E8"
+  }
+}

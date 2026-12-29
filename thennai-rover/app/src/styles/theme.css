@@ -1,0 +1,74 @@
+:root {
+  /* Brand palette */
+  --color-green: #1F5C3A;
+  --color-green-dark: #16442A;
+  --color-green-soft: rgba(31, 92, 58, 0.1);
+  --color-green-border: rgba(31, 92, 58, 0.24);
+  --color-green-muted: rgba(31, 92, 58, 0.76);
+
+  --color-cream: #F7F3E8;
+  --color-surface: #FFFDF7;
+  --color-surface-elevated: #FFFFFF;
+
+  --color-yellow: #E0A100;
+  --color-yellow-dark: #C68D00;
+  --color-yellow-soft: rgba(224, 161, 0, 0.18);
+  --color-yellow-border: rgba(224, 161, 0, 0.45);
+
+  --color-danger: #B42318;
+  --color-danger-soft: rgba(180, 35, 24, 0.1);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Spacing & radii */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-pill: 999px;
+
+  /* Farmer-friendly touch targets (Android >= 48dp, primary >= 56px) */
+  --touch-target-md: 3rem;
+  --touch-target-lg: 3.5rem;
+
+  /* Shadows & focus */
+  --shadow-card: 0 12px 32px rgba(31, 92, 58, 0.08);
+  --focus-ring: 0 0 0 3px rgba(224, 161, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  background-color: var(--color-cream);
+  color: var(--color-green);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
